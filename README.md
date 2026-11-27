@@ -1,5 +1,8 @@
 # DietDiary
 
+**Live demo:** https://dietdiary-five.vercel.app (sign-up, login and dashboards need the MySQL settings below)
+
+
 DietDiary is a comprehensive web application designed to help users track their daily meals, calories, protein intake, and monitor their BMI. It features an AI-powered chatbot for nutrition advice, an admin dashboard for food management, and a user-friendly interface for both customers and administrators.
 
 ## Features
@@ -52,7 +55,7 @@ npm start
 
 The app will be available at [http://localhost:3000](http://localhost:3000).
 
-Open `index.html` or `dashboard.html` in your browser for the main interface.
+Then open http://localhost:3000 (the pages live in `public/`).
 
 ## Project Structure
 

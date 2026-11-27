@@ -58,40 +58,38 @@ const createTables = () => {
     });
 };
 
-// To Make sure the data folder exists before using it
-const ensureDataFolder = async () => {
-    const folderPath = path.join(__dirname, 'data');
-    try {
-        await fs.mkdir(folderPath, { recursive: true });
-    } catch (error) {
-        console.error('Failed to create data folder:', error.message);
-    }
-};
+// Food catalogue lives in data/foods.json. Serverless hosts (Vercel) have a read-only
+// filesystem except /tmp, so there the catalogue is copied to /tmp and edited there.
+const bundledDataPath = path.join(__dirname, 'data', 'foods.json');
+const dataPath = process.env.VERCEL ? path.join('/tmp', 'foods.json') : bundledDataPath;
 
-// Create foods.json if it doesn't exist
 const initializeJSON = async () => {
     try {
+        await fs.mkdir(path.dirname(dataPath), { recursive: true });
         await fs.access(dataPath);
     } catch (error) {
-        await fs.writeFile(dataPath, JSON.stringify([]));
-        console.log('Created foods.json file');
+        let seed = '[]';
+        try {
+            seed = await fs.readFile(bundledDataPath, 'utf8');
+        } catch {
+            // no bundled catalogue: start empty
+        }
+        await fs.writeFile(dataPath, seed);
+        console.log(`Initialised ${dataPath}`);
     }
 };
-
-
-ensureDataFolder().then(() => {
-    initializeJSON();
+const dataReady = initializeJSON();
+app.use(async (req, res, next) => {
+    await dataReady;
+    next();
 });
 
-
-const dataPath = path.join(__dirname, 'data', 'foods.json');
-
-
-app.use(express.static(path.join(__dirname)));
-
+// Only the public/ folder is served. Serving the project root exposed server.js
+// (and anything else at the top level, such as a .env) to every visitor.
+app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // API Endpoints 
@@ -625,6 +623,11 @@ app.get('/health', (req, res) => {
     res.send('OK');
 });
 
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+// Run a server when started directly (npm start / Docker); export the app for Vercel.
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
+}
+
+module.exports = app;
