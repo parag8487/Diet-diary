@@ -10,11 +10,17 @@ const crypto = require('crypto');
 const GUEST_TTL_HOURS = 24;
 const TOKEN_TTL_MS = 8 * 60 * 60 * 1000;
 
-// Prefer an explicit secret; otherwise derive a stable one from the database password, which is
-// identical on every serverless instance and never sent to the browser.
-const TOKEN_SECRET =
-    process.env.ADMIN_TOKEN_SECRET ||
-    crypto.createHash('sha256').update(`dietdiary-admin:${process.env.DB_PASSWORD || 'local-dev'}`).digest('hex');
+// Prefer an explicit secret; otherwise derive a stable one from the database credentials, which are
+// identical on every serverless instance and never sent to the browser. With neither set (local
+// development without a database), fall back to a random per-process secret.
+function tokenSecret() {
+    if (process.env.ADMIN_TOKEN_SECRET) return process.env.ADMIN_TOKEN_SECRET;
+    if (process.env.DB_PASSWORD) {
+        return crypto.createHash('sha256').update(`dietdiary-admin:${process.env.DB_PASSWORD}`).digest('hex');
+    }
+    return crypto.randomBytes(32).toString('hex');
+}
+const TOKEN_SECRET = tokenSecret();
 
 const sign = (body) => crypto.createHmac('sha256', TOKEN_SECRET).update(body).digest('base64url');
 
