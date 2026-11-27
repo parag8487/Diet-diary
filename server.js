@@ -609,15 +609,23 @@ Keep responses under 3 sentences unless detailed information is specifically req
 `;
         }
 
+        // gemini-flash-lite-latest always points at the current Flash-Lite model, so it is never retired.
+        const model = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
         const response = await axios.post(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${process.env.GOOGLE_API_KEY}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
             {
                 contents: [
-                    { parts: [{ text: `${promptContext}\nUser: ${message}` }] }
+                    { parts: [{ text: `${promptContext}
+User: ${message}` }] }
                 ]
             },
             {
-                headers: { 'Content-Type': 'application/json' }
+                // Key in a header rather than the URL, so it never ends up in request logs.
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-goog-api-key': process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY,
+                },
+                timeout: 25000,
             }
         );
         const reply = response.data.candidates?.[0]?.content?.parts?.[0]?.text || 'Sorry, no response from Gemini.';

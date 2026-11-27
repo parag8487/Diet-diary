@@ -42,7 +42,7 @@ DietDiary is a comprehensive web application designed to help users track their 
    DB_PORT=3306
    # Set to true for hosted MySQL that requires TLS (e.g. TiDB Cloud, port 4000)
    DB_SSL=false
-   # Google Gemini key for the chatbot
+   # Google Gemini key for the chatbot (GEMINI_API_KEY also works)
    GOOGLE_API_KEY=
    # Real admin sign-in (the demo admin needs no password)
    ADMIN_USERNAME=admin
