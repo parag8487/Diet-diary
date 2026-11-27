@@ -40,7 +40,10 @@ DietDiary is a comprehensive web application designed to help users track their 
    DB_PASSWORD=your_mysql_password
    DB_NAME=your_database_name
    DB_PORT=3306
-   # Add any API keys if needed
+   # Set to true for hosted MySQL that requires TLS (e.g. TiDB Cloud, port 4000)
+   DB_SSL=false
+   # Google Gemini key for the chatbot
+   GOOGLE_API_KEY=
    ```
 4. **Set up the MySQL database:**
    - Ensure your MySQL server is running.
