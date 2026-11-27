@@ -156,5 +156,14 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="dashboard.js"></script>
+    <script>
+        // Guests get a short explanation of what they are looking at.
+        if (localStorage.getItem('isGuest') === '1') {
+            const note = document.createElement('div');
+            note.style.cssText = 'background:#e8f2ff;color:#0b3d75;padding:10px 16px;text-align:center;font-size:14px;';
+            note.textContent = 'You are exploring as a guest with a sample week of meals. Try the meal planner, BMI check and nutrition chatbot. This account is deleted after 24 hours.';
+            document.body.prepend(note);
+        }
+    </script>
 </body>
 </html>

@@ -44,10 +44,20 @@ DietDiary is a comprehensive web application designed to help users track their 
    DB_SSL=false
    # Google Gemini key for the chatbot
    GOOGLE_API_KEY=
+   # Real admin sign-in (the demo admin needs no password)
+   ADMIN_USERNAME=admin
+   ADMIN_PASSWORD=
+   # Optional: secret for signing admin tokens (defaults to one derived from DB_PASSWORD)
+   ADMIN_TOKEN_SECRET=
    ```
 4. **Set up the MySQL database:**
    - Ensure your MySQL server is running.
    - The app will automatically create necessary tables on first run.
+
+## Guest and admin access
+- **Continue as guest** (landing page and login page) creates a private account seeded with a sample week of meals, so visitors can explore without registering. Guest accounts are deleted after 24 hours.
+- **Open demo admin** shows every admin screen without a password; it can delete guest accounts only.
+- **Admin sign-in** uses `ADMIN_USERNAME` / `ADMIN_PASSWORD`. Admin endpoints are checked on the server with a signed, expiring token.
 
 ## Running the App
 

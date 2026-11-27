@@ -5,7 +5,8 @@ const cors = require('cors');
 const mysql = require('mysql2');
 const fs = require('fs').promises;
 const path = require('path');
-const axios = require('axios'); 
+const axios = require('axios');
+const { registerAccessRoutes, requireAdmin } = require('./access');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -254,8 +255,11 @@ app.post('/login', (req, res) => {
     });
 });
 
+// ------ Guests & admin access (see access.js) ------
+registerAccessRoutes(app, pool, async () => JSON.parse(await fs.readFile(dataPath, 'utf8')));
+
 // ------ Admin ------
-app.get('/get-customers', (req, res) => {
+app.get('/get-customers', requireAdmin, (req, res) => {
     const query = 'SELECT username, last_login FROM customers';
     pool.query(query, (err, results) => {
         if (err) return res.status(500).send('Error fetching customers: ' + err.message);
@@ -263,8 +267,11 @@ app.get('/get-customers', (req, res) => {
     });
 });
 
-app.delete('/delete-customer/:username', (req, res) => {
+app.delete('/delete-customer/:username', requireAdmin, (req, res) => {
     const username = req.params.username;
+    if (req.adminRole === 'demo' && !username.startsWith('guest_')) {
+        return res.status(403).json({ success: false, message: 'The demo admin can only delete guest accounts.' });
+    }
     // First, delete all meals for this user
     pool.query('DELETE FROM meals WHERE username = ?', [username], (err) => {
         if (err) {

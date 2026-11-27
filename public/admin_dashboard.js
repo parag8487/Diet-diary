@@ -1,7 +1,29 @@
-﻿document.addEventListener("DOMContentLoaded", function() {
+document.addEventListener("DOMContentLoaded", function() {
+    // Admin endpoints check this signed token on the server (see access.js).
+    const adminToken = sessionStorage.getItem('adminToken');
+    const adminRole = sessionStorage.getItem('adminRole');
+    if (!adminToken) {
+        window.location.href = 'admin_login.html';
+        return;
+    }
+    const authHeaders = { 'X-Admin-Token': adminToken };
+    const backToLogin = () => {
+        sessionStorage.removeItem('adminToken');
+        sessionStorage.removeItem('adminRole');
+        window.location.href = 'admin_login.html';
+    };
+
+    if (adminRole === 'demo') {
+        const banner = document.createElement('div');
+        banner.className = 'alert alert-info text-center mb-0 rounded-0';
+        banner.textContent = 'Demo admin: you can explore every admin screen. Only guest accounts can be deleted, so real users stay safe.';
+        document.body.prepend(banner);
+    }
+
     async function fetchCustomers() {
         try {
-            const response = await fetch('/get-customers');
+            const response = await fetch('/get-customers', { headers: authHeaders });
+            if (response.status === 401) return backToLogin();
             const customers = await response.json();
 
             const customerRows = document.getElementById("customerRows");
@@ -15,15 +37,24 @@
                 const istDate = new Date(lastLoginDate.getTime() + istOffset * 60 * 1000);
                 const formattedLastLogin = istDate.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
 
-                row.innerHTML = `
-                    <td><strong>${customer.username}</strong></td>
-                    <td><i class="fas fa-clock text-muted"></i> ${formattedLastLogin}</td>
-                    <td>
-                        <button class="btn btn-danger btn-action" onclick="deleteCustomer('${customer.username}')">
-                            <i class="fas fa-trash"></i> Delete
-                        </button>
-                    </td>
-                `;
+                // Built with DOM APIs: usernames are user input and must never be parsed as HTML.
+                const nameCell = document.createElement('td');
+                const strong = document.createElement('strong');
+                strong.textContent = customer.username;
+                nameCell.appendChild(strong);
+
+                const loginCell = document.createElement('td');
+                loginCell.innerHTML = '<i class="fas fa-clock text-muted"></i> ';
+                loginCell.appendChild(document.createTextNode(customer.last_login ? formattedLastLogin : 'Never'));
+
+                const actionCell = document.createElement('td');
+                const del = document.createElement('button');
+                del.className = 'btn btn-danger btn-action';
+                del.innerHTML = '<i class="fas fa-trash"></i> Delete';
+                del.addEventListener('click', () => window.deleteCustomer(customer.username));
+                actionCell.appendChild(del);
+
+                row.append(nameCell, loginCell, actionCell);
                 customerRows.appendChild(row);
             });
 
@@ -109,18 +140,19 @@
 
     window.deleteCustomer = function(username) {
         if (confirm(`Are you sure you want to delete user "${username}"? This action cannot be undone.`)) {
-            fetch(`/delete-customer/${username}`, { method: 'DELETE' })
-                .then(response => response.json())
+            fetch(`/delete-customer/${encodeURIComponent(username)}`, { method: 'DELETE', headers: authHeaders })
+                .then(response => {
+                    if (response.status === 401) backToLogin();
+                    return response.json();
+                })
                 .then(data => {
                     if (data.success) {
                         
                         const successDiv = document.createElement('div');
                         successDiv.className = 'alert alert-success alert-dismissible fade show position-fixed';
                         successDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
-                        successDiv.innerHTML = `
-                            <i class="fas fa-check-circle"></i> User "${username}" deleted successfully!
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                        `;
+                        successDiv.innerHTML = '<i class="fas fa-check-circle"></i> ';
+                        successDiv.appendChild(document.createTextNode(`User "${username}" deleted successfully!`));
                         document.body.appendChild(successDiv);
                         
                         
@@ -132,7 +164,7 @@
                         
                         fetchCustomers(); 
                     } else {
-                        showError('Failed to delete customer. Please try again.');
+                        showError(data.message || 'Failed to delete customer. Please try again.');
                     }
                 })
                 .catch(error => {

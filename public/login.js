@@ -1,4 +1,4 @@
-﻿document.addEventListener("DOMContentLoaded", function() {
+document.addEventListener("DOMContentLoaded", function() {
     document.getElementById("loginForm").addEventListener("submit", function(event) {
         event.preventDefault();
 
@@ -16,6 +16,7 @@
         .then(data => {
             if (data.success) {
                 localStorage.setItem("currentUser", username);
+                localStorage.removeItem("isGuest");
                 window.location.href = "dashboard.html";
             } else {
                 const errorMessage = document.getElementById("error-message");

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -11,16 +11,21 @@
         <div class="login-form">
             <h2>Admin Login</h2>
             <form id="adminLoginForm">
-                <input type="text" id="adminUsername" name="username" placeholder="admin" required>
-                <input type="password" id="adminPassword" name="password" placeholder="admin123" required>
+                <input type="text" id="adminUsername" name="username" placeholder="Username" autocomplete="username" required>
+                <input type="password" id="adminPassword" name="password" placeholder="Password" autocomplete="current-password" required>
                 <button type="submit" class="btn btn-primary">Login</button>
             </form>
             <div id="error-message" class="error-message"></div>
+            <div class="customer-login-link">
+                <button type="button" class="btn btn-primary" onclick="startDemoAdmin(this)">Open demo admin (no password)</button>
+            </div>
+            <p class="demo-note">The demo admin can browse everything and delete guest accounts only.</p>
             <div class="customer-login-link">
                 <a href="login.html" class="btn btn-primary">Customer Login</a>
             </div>
         </div>
     </div>
+    <script src="entry.js"></script>
     <script src="admin_login.js"></script>
 </body>
 </html>

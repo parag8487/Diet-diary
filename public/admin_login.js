@@ -1,22 +1,27 @@
-﻿document.addEventListener("DOMContentLoaded", function() {
-    document.getElementById("adminLoginForm").addEventListener("submit", function(event) {
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("adminLoginForm");
+    const errorMessage = document.getElementById("error-message");
+
+    form.addEventListener("submit", async function (event) {
         event.preventDefault();
-
-        const adminUsername = document.getElementById("adminUsername").value;
-        const adminPassword = document.getElementById("adminPassword").value;
-
-        //admin credentials
-        const validAdminUsername = "admin";
-        const validAdminPassword = "admin123";
-
-        if (adminUsername === validAdminUsername && adminPassword === validAdminPassword) {
+        errorMessage.textContent = "";
+        try {
+            const res = await fetch("/admin-login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    username: document.getElementById("adminUsername").value,
+                    password: document.getElementById("adminPassword").value,
+                }),
+            });
+            const data = await res.json();
+            if (!data.success) throw new Error(data.message || "Invalid login. Please try again.");
+            sessionStorage.setItem("adminToken", data.token);
+            sessionStorage.setItem("adminRole", data.role);
             window.location.href = "admin_dashboard.html";
-        } else {
-            const errorMessage = document.getElementById("error-message");
-            if (errorMessage) {
-                errorMessage.textContent = "Invalid login. Please try again.";
-                errorMessage.style.color = "red";
-            }
+        } catch (err) {
+            errorMessage.textContent = err.message;
+            errorMessage.style.color = "red";
         }
     });
 });

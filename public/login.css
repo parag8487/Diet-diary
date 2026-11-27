@@ -1,4 +1,4 @@
-﻿body {
+body {
     margin: 0;
     padding: 0;
     font-family: 'Arial', sans-serif;
@@ -78,7 +78,9 @@
 }
 
 .customer-login-link a,
-.admin-login-link a {
+.admin-login-link a,
+.customer-login-link button,
+.admin-login-link button {
     display: inline-block;
     padding: 10px 20px;
     border: none;
@@ -92,7 +94,9 @@
 }
 
 .customer-login-link a:hover,
-.admin-login-link a:hover {
+.admin-login-link a:hover,
+.customer-login-link button:hover,
+.admin-login-link button:hover {
     background-color: #0056b3;
 }
 
@@ -127,4 +131,11 @@
         font-size: 1rem !important;
         padding: 10px !important;
     }
+}
+
+.demo-note {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: #555;
+    text-align: center;
 }

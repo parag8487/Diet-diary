@@ -99,3 +99,54 @@ footer {
     padding: 10px !important;
   }
 }
+
+/* Landing page entry points */
+.entry-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+}
+
+.front-content .btn-outline {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.front-content .btn-outline:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.front-content .btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.front-content .entry-note {
+    margin: 14px auto 0;
+    max-width: 460px;
+    font-size: 14px;
+    opacity: 0.85;
+}
+
+.entry-admin {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.link-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: #8ec5ff;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
