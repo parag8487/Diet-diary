@@ -54,12 +54,14 @@ const createTables = () => {
         )`
     ];
 
-    queries.forEach(query => {
-        pool.query(query, (err) => {
-            if (err) console.error(`Error creating table with query: ${query}\nError:`, err);
-        });
-    });
+    // Sequential so a failure is reported clearly; resolves once every table exists.
+    return queries.reduce(
+        (chain, query) => chain.then(() => pool.promise().query(query)),
+        Promise.resolve()
+    );
 };
+// Tables are created once per server instance; requests wait for this (see middleware below).
+const tablesReady = createTables().catch((err) => console.error('Error creating tables:', err.message));
 
 // Food catalogue lives in data/foods.json. Serverless hosts (Vercel) have a read-only
 // filesystem except /tmp, so there the catalogue is copied to /tmp and edited there.
@@ -83,7 +85,7 @@ const initializeJSON = async () => {
 };
 const dataReady = initializeJSON();
 app.use(async (req, res, next) => {
-    await dataReady;
+    await Promise.all([dataReady, tablesReady]);
     next();
 });
 
